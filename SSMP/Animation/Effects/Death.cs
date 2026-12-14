@@ -181,9 +181,11 @@ internal class Death : AnimationEffect {
         [MaybeNullWhen(false)] out GameObject deathParticles
     ) {
         // Find the reference object
-        _deathParticles ??= HeroController.instance.gameObject.FindGameObjectInChildren(DeathParticleObjectName);
         if (_deathParticles == null) {
-            Logger.Warn("Could not find local Bind Effects object in hero object");
+            _deathParticles = HeroController.instance.gameObject.FindGameObjectInChildren(DeathParticleObjectName);
+        }
+        if (_deathParticles == null) {
+            Logger.Warn("Could not find local death particles object in hero object");
             deathParticles = null;
             return false;
         }

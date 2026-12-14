@@ -119,7 +119,9 @@ internal class NeedleStrike : DamageAnimationEffect {
             return;
         }
 
-        _localAttacks ??= HeroController.instance.gameObject.FindGameObjectInChildren("Attacks");
+        if (_localAttacks == null) {
+            _localAttacks = HeroController.instance.gameObject.FindGameObjectInChildren("Attacks");
+        }
         if (_localAttacks == null) {
             Logger.Warn("Could not find local Attacks object in hero object");
             return;
@@ -138,7 +140,9 @@ internal class NeedleStrike : DamageAnimationEffect {
         // Each of the below if statement blocks contains the logic for spawning the effect for an individual crest
 
         if (crestType.IsHunter()) {
-            _chargeSlashBasic ??= _localAttacks.FindGameObjectInChildren("Charge Slash Basic");
+            if (_chargeSlashBasic == null) {
+                _chargeSlashBasic = _localAttacks.FindGameObjectInChildren("Charge Slash Basic");
+            }
             if (_chargeSlashBasic == null) {
                 Logger.Warn("Could not find Charge Slash Basic in local attacks");
                 return;
@@ -158,7 +162,9 @@ internal class NeedleStrike : DamageAnimationEffect {
         }
 
         if (crestType is CrestType.Reaper) {
-            _chargeSlashScythe ??= _localAttacks.FindGameObjectInChildren("Charge Slash Scythe");
+            if (_chargeSlashScythe == null) {
+                _chargeSlashScythe = _localAttacks.FindGameObjectInChildren("Charge Slash Scythe");
+            }
             if (_chargeSlashScythe == null) {
                 Logger.Warn("Could not find Charge Slash Scythe in local attacks");
                 return;
@@ -182,7 +188,9 @@ internal class NeedleStrike : DamageAnimationEffect {
         }
 
         if (crestType is CrestType.Wanderer) {
-            _chargeSlashWanderer ??= _localAttacks.FindGameObjectInChildren("Charge Slash Wanderer");
+            if (_chargeSlashWanderer == null) {
+                _chargeSlashWanderer = _localAttacks.FindGameObjectInChildren("Charge Slash Wanderer");
+            }
             if (_chargeSlashWanderer == null) {
                 Logger.Warn("Prefab for Needle Strike effect with Wanderer crest is null");
                 return;
@@ -222,10 +230,14 @@ internal class NeedleStrike : DamageAnimationEffect {
                 GameObject? prefab;
 
                 if (isInRageMode) {
-                    _chargeSlashBeastRage ??= _localAttacks.FindGameObjectInChildren("Charge Slash Warrior Rage");
+                    if (_chargeSlashBeastRage == null) {
+                        _chargeSlashBeastRage = _localAttacks.FindGameObjectInChildren("Charge Slash Warrior Rage");
+                    }
                     prefab = _chargeSlashBeastRage;
                 } else {
-                    _chargeSlashBeast ??= _localAttacks.FindGameObjectInChildren("Charge Slash Warrior");
+                    if (_chargeSlashBeast == null) {
+                        _chargeSlashBeast = _localAttacks.FindGameObjectInChildren("Charge Slash Warrior");
+                    }
                     prefab = _chargeSlashBeast;
                 }
 
@@ -273,7 +285,9 @@ internal class NeedleStrike : DamageAnimationEffect {
                 return;
             }
 
-            _chargeSlashWitch ??= _localAttacks.FindGameObjectInChildren("Charge Slash Witch");
+            if (_chargeSlashWitch == null) {
+                _chargeSlashWitch = _localAttacks.FindGameObjectInChildren("Charge Slash Witch");
+            }
             if (_chargeSlashWitch == null) {
                 Logger.Warn("Could not find Charge Slash Witch in local attacks");
                 return;
@@ -302,7 +316,9 @@ internal class NeedleStrike : DamageAnimationEffect {
             // Frame 4 has triggerEvent, seconds until frame: 0.2777778
             // Frame 10 has triggerEvent, seconds until frame: 0.6111111
 
-            _chargeSlashArchitect ??= _localAttacks.FindGameObjectInChildren("Charge Slash Toolmaster");
+            if (_chargeSlashArchitect == null) {
+                _chargeSlashArchitect = _localAttacks.FindGameObjectInChildren("Charge Slash Toolmaster");
+            }
             if (_chargeSlashArchitect == null) {
                 Logger.Warn("Could not find Charge Slash Toolmaster in local attacks");
                 return;
@@ -333,7 +349,9 @@ internal class NeedleStrike : DamageAnimationEffect {
         }
 
         if (crestType is CrestType.Shaman) {
-            _chargeSlashShaman ??= _localAttacks.FindGameObjectInChildren("Charge Slash Shaman");
+            if (_chargeSlashShaman == null) {
+                _chargeSlashShaman = _localAttacks.FindGameObjectInChildren("Charge Slash Shaman");
+            }
             if (_chargeSlashShaman == null) {
                 Logger.Warn("Could not find Charge Slash Shaman in local attacks");
                 return;

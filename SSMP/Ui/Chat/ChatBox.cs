@@ -248,7 +248,7 @@ internal class ChatBox : IChatBox {
     /// </summary>
     /// <returns>True if the game state is valid, otherwise false.</returns>
     private static bool IsGameStateValid() {
-        var gameManager = GameManager.instance;
+        var gameManager = GameManager.SilentInstance;
         if (gameManager == null) return false;
 
         var validGameStates = gameManager.GameState == GameState.PLAYING ||
@@ -267,7 +267,7 @@ internal class ChatBox : IChatBox {
     /// </summary>
     /// <returns>True if the hero is charging their nail, otherwise false.</returns>
     private static bool IsHeroCharging() {
-        var hero = HeroController.instance;
+        var hero = HeroController.SilentInstance;
         return hero != null && hero.cState.nailCharging;
     }
 
@@ -871,7 +871,7 @@ internal class ChatBox : IChatBox {
     /// </summary>
     /// <returns>True if the inventory is open, otherwise false.</returns>
     private static bool IsInventoryOpen() {
-        var gameManager = GameManager.instance;
+        var gameManager = GameManager.SilentInstance;
         if (gameManager == null) return false;
 
         var invFsm = gameManager.inventoryFSM;
