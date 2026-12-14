@@ -26,18 +26,19 @@ internal abstract class SlashBase : ParryableEffect {
     /// <summary>
     /// Get animation effect info for slashes. Also used by <see cref="NeedleStrike"/>.
     /// </summary>
+    /// <param name="includeNailArt">Whether to include nail imbuements that only affect nail arts.</param>
     /// <returns>A byte array containing effect info.</returns>
-    public static byte[] GetSlashEffectInfo() {
+    public static byte[] GetSlashEffectInfo(bool includeNailArt = false) {
         var crestType = CrestTypeExt.FromInternal(PlayerData.instance.CurrentCrestID);
         var slashEffects = new HashSet<SlashEffect>();
         if (crestType == CrestType.Beast && HeroController.instance.warriorState.IsInRageMode) {
             slashEffects.Add(SlashEffect.BeastRageMode);
         }
 
-        var currentElement = HeroController.instance.NailImbuement.CurrentElement;
-        if (currentElement == NailElements.Fire) {
+        var currentElement = HeroController.instance.NailImbuement.GetCurrentElement(includeNailArt);
+        if (currentElement is NailElements.Fire or NailElements.FireSalt) {
             slashEffects.Add(SlashEffect.Flintslate);
-        } else if (currentElement == NailElements.Poison) {
+        } else if (currentElement is NailElements.Poison or NailElements.PoisonSalt) {
             slashEffects.Add(SlashEffect.FlintslatePollip);
         }
 
@@ -257,6 +258,10 @@ internal abstract class SlashBase : ParryableEffect {
                         );
                     case CrestType.Shaman:
                         return GetNailSlashInCrestObjectFromName(configGroup, "DownSlash");
+                    case CrestType.Seafarer:
+                    case CrestType.SeafarerV2:
+                        return GetPropertyFromConfigGroup(
+                            configGroup, overrideGroup, group => group.DownSlash);
                 }
 
                 break;

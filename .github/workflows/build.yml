@@ -62,3 +62,51 @@ jobs:
         with:
           path: SSMP/nuget/*.nupkg
           archive: false
+
+  release:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 9.x
+
+      - name: Build SSMP client mod
+        run: dotnet build SSMP/SSMP.csproj -c Release
+
+      - name: Publish SSMPServer (linux-x64)
+        run: dotnet publish SSMPServer/SSMPServer.csproj -c Release -r linux-x64 --self-contained false -p:RestoreLockedMode=false -o publish/linux-x64
+
+      - name: Publish SSMPServer (win-x64)
+        run: dotnet publish SSMPServer/SSMPServer.csproj -c Release -r win-x64 --self-contained false -p:RestoreLockedMode=false -o publish/win-x64
+
+      - name: Package release assets
+        run: |
+          mkdir -p dist
+          cp bin/Release/netstandard2.1/SSMP.dll dist/SSMP.dll
+          (cd bin/Release/netstandard2.1 && zip -r ../../../dist/SSMP.zip .)
+          chmod +x publish/linux-x64/SSMPServer
+          tar -czf dist/SSMPServer-linux-x64.tar.gz -C publish/linux-x64 .
+          (cd publish/win-x64 && zip -r ../../dist/SSMPServer-windows-x64.zip .)
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v0.3.1-silksong1.1.33339"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* \
+              --title "SSMP 0.3.1 (Silksong 1.1.33339)" \
+              --notes "Compatibility update for Hollow Knight: Silksong 1.1.33339 (Sea of Sorrow DLC)." \
+              --latest
+          fi

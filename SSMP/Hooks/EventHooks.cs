@@ -497,15 +497,17 @@ public static class EventHooks {
         HeroControllerUpdate?.Invoke(self);
     }
 
+    private const int FrostDeathType = 1;
+
     private static IEnumerator OnHeroControllerDie(
-        Func<HeroController, bool, bool, IEnumerator> orig,
+        Func<HeroController, bool, int, IEnumerator> orig,
         HeroController self,
         bool nonLethal,
-        bool frostDeath
-        ) {
-        HeroControllerDie?.Invoke(nonLethal, frostDeath);
+        int deathType
+    ) {
+        HeroControllerDie?.Invoke(nonLethal, deathType == FrostDeathType);
 
-        return orig(self, nonLethal, frostDeath);
+        return orig(self, nonLethal, deathType);
     }
 
     private static void OnUseLavaBell(Action<HeroController> orig, HeroController self) {

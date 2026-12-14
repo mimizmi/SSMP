@@ -12,6 +12,7 @@ internal static class SceneUtil {
     private static readonly List<string> NonGameplayScenes = new List<string> {
         "BetaEnd",
         "Cinematic_Stag_travel",
+        "Cinematic_Submarine_travel",
         "Cinematic_Ending_A",
         "Cinematic_Ending_B",
         "Cinematic_Ending_C",
@@ -20,6 +21,7 @@ internal static class SceneUtil {
         "Cinematic_MrMushroom",
         "Cutscene_Boss_Door",
         "End_Credits",
+        "End_Credits_Scroll",
         "End_Game_Completion",
         "GG_Boss_Door_Entrance",
         "GG_End_Sequence",
@@ -31,6 +33,7 @@ internal static class SceneUtil {
         "Menu_Title",
         "Menu_Credits",
         "Opening_Sequence",
+        "Opening_Sequence_Act3",
         "PermaDeath_Unlock",
         "Pre_Menu_Intro",
         "PermaDeath",
@@ -42,8 +45,8 @@ internal static class SceneUtil {
     /// </summary>
     /// <param name="sceneName">The name of the scene.</param>
     /// <returns>true if the scene is non-gameplay; otherwise false.</returns>
-    public static bool IsNonGameplayScene(string sceneName) {
-        return NonGameplayScenes.Contains(sceneName);
+    public static bool IsNonGameplayScene(string? sceneName) {
+        return string.IsNullOrEmpty(sceneName) || NonGameplayScenes.Contains(sceneName);
     }
 
     /// <summary>
