@@ -1,3 +1,4 @@
+using SSMP.Animation.VoidCrest;
 using SSMP.Internals;
 using SSMP.Networking.Packet;
 using UnityEngine;
@@ -19,6 +20,14 @@ internal class DownSpike : SlashBase {
 
         var packet = new Packet(effectInfo);
         var slashEffects = packet.ReadBitFlag<SlashEffect>();
+
+        if (crestType.IsVoidCrest()) {
+            if (VoidCrestEffects.PlaySlash(playerObject, SlashType.DownSpike, crestType, slashEffects)) {
+                return;
+            }
+
+            crestType = CrestType.Hunter;
+        }
 
         var toolCrest = ToolItemManager.GetCrestByName(crestType.ToInternal());
         if (toolCrest == null) {

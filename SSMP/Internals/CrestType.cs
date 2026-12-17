@@ -19,7 +19,9 @@ public enum CrestType : byte {
     Cursed,
     Cloakless,
     Seafarer,
-    SeafarerV2
+    SeafarerV2,
+    VoidCrest,
+    VoidCrestV1
 }
 
 /// <summary>
@@ -61,6 +63,10 @@ public static class CrestTypeExt {
                 return "Seafarer";
             case CrestType.SeafarerV2:
                 return "Seafarer_v2";
+            case CrestType.VoidCrest:
+                return "VoidCrest";
+            case CrestType.VoidCrestV1:
+                return "VoidCrestV1";
             default:
                 throw new InvalidOperationException("Supplied CrestType does not exist!");
         }
@@ -101,6 +107,10 @@ public static class CrestTypeExt {
                 return CrestType.Seafarer;
             case "Seafarer_v2":
                 return CrestType.SeafarerV2;
+            case "VoidCrest":
+                return CrestType.VoidCrest;
+            case "VoidCrestV1":
+                return CrestType.VoidCrestV1;
             default:
                 Logger.Warn($"Unknown crestType (\"{crestId}\"), falling back to Hunter");
                 return CrestType.Hunter;
@@ -115,5 +125,23 @@ public static class CrestTypeExt {
     /// <returns>True if the crest type is a Hunter crest, otherwise false.</returns>
     public static bool IsHunter(this CrestType crestType) {
         return crestType is CrestType.Hunter or CrestType.HunterV2 or CrestType.HunterV3;
+    }
+
+    /// <summary>
+    /// Check whether the crest type is either form of the optional Abyss Crest (VoidCrest) mod.
+    /// </summary>
+    /// <param name="crestType">The crest type.</param>
+    /// <returns>True if the crest type is VoidCrest or VoidCrestV1, otherwise false.</returns>
+    public static bool IsVoidCrest(this CrestType crestType) {
+        return crestType is CrestType.VoidCrest or CrestType.VoidCrestV1;
+    }
+
+    /// <summary>
+    /// Check whether the crest type is the transformed Void form of the optional Abyss Crest (VoidCrest) mod.
+    /// </summary>
+    /// <param name="crestType">The crest type.</param>
+    /// <returns>True if the crest type is VoidCrestV1, otherwise false.</returns>
+    public static bool IsVoidTransformed(this CrestType crestType) {
+        return crestType == CrestType.VoidCrestV1;
     }
 }

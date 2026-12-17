@@ -5,6 +5,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using HutongGames.PlayMaker;
 using HutongGames.PlayMaker.Actions;
+using SSMP.Animation.VoidCrest;
 using SSMP.Fsm;
 using SSMP.Internals;
 using SSMP.Util;
@@ -51,10 +52,11 @@ internal class PaleNails : BaseSilkSkill {
     public override void Play(GameObject playerObject, CrestType crestType, byte[]? effectInfo) {
         var isVolt = IsVolt(effectInfo);
         var isShaman = crestType == CrestType.Shaman;
+        var isVoidTransformed = crestType.IsVoidTransformed();
 
         // Play summon antic if appropriate
         if (IsAntic) {
-            MonoBehaviourUtil.Instance.StartCoroutine(PlayAntic(playerObject.gameObject, isVolt, isShaman));
+            MonoBehaviourUtil.Instance.StartCoroutine(PlayAntic(playerObject.gameObject, isVolt, isShaman, isVoidTransformed));
             return;
         }
 
@@ -174,8 +176,9 @@ internal class PaleNails : BaseSilkSkill {
     /// <param name="playerObject">The player that summoned the nails.</param>
     /// <param name="isVolt">If the volt filament effect should be used.</param>
     /// <param name="isShaman">If the shaman crest effects should be used.</param>
+    /// <param name="isVoidTransformed">Whether VoidCrestV1 styling should be applied.</param>
     /// <returns></returns>
-    private IEnumerator PlayAntic(GameObject playerObject, bool isVolt, bool isShaman) {
+    private IEnumerator PlayAntic(GameObject playerObject, bool isVolt, bool isShaman, bool isVoidTransformed) {
         var fsm = GetSkillFsm();
 
         // Fire existing nails
@@ -187,6 +190,7 @@ internal class PaleNails : BaseSilkSkill {
         // Play main antic
         PlayHornetAttackSound(playerObject);
         if (TryGetAntic(playerObject, out var antic)) {
+            VoidCrestEffects.ApplyVoidSilkTint(antic, isVoidTransformed);
             antic.SetActive(false);
             antic.SetActive(true);
 
@@ -222,6 +226,7 @@ internal class PaleNails : BaseSilkSkill {
             // Spawn it in
             var nail = EffectUtils.SpawnGlobalPoolObject(localNail, playerObject.transform, 10)!;
             nail.transform.localScale = Vector3.one;
+            VoidCrestEffects.ApplyVoidSilkTint(nail, isVoidTransformed);
 
             // Set the damage state
             var damager = nail.FindGameObjectInChildren("Enemy Damager");

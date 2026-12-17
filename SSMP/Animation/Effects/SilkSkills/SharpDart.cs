@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Diagnostics.CodeAnalysis;
+using SSMP.Animation.VoidCrest;
 using SSMP.Internals;
 using SSMP.Util;
 using UnityEngine;
@@ -24,7 +25,8 @@ internal class SharpDart : BaseSilkSkill {
     /// <inheritdoc/>
     public override void Play(GameObject playerObject, CrestType crestType, byte[]? effectInfo) {
         var isShaman = crestType == CrestType.Shaman;
-        MonoBehaviourUtil.Instance.StartCoroutine(PlayEffect(playerObject, isShaman));
+        var isVoidTransformed = crestType.IsVoidTransformed();
+        MonoBehaviourUtil.Instance.StartCoroutine(PlayEffect(playerObject, isShaman, isVoidTransformed));
     }
 
     /// <summary>
@@ -32,10 +34,12 @@ internal class SharpDart : BaseSilkSkill {
     /// </summary>
     /// <param name="playerObject">The player using the skill.</param>
     /// <param name="isShaman">Whether the shaman crest effects should be used.</param>
-    private IEnumerator PlayEffect(GameObject playerObject, bool isShaman) {
+    /// <param name="isVoidTransformed">Whether VoidCrestV1 styling should be applied.</param>
+    private IEnumerator PlayEffect(GameObject playerObject, bool isShaman, bool isVoidTransformed) {
         // Set up damager
         if (TryGetDamager(playerObject, out var damager)) {
             SetDamageHeroStateCalculated(damager, ServerSettings.SharpDartDamage, Volt, isShaman);
+            VoidCrestEffects.ApplyVoidSilkTint(damager, isVoidTransformed);
             damager.SetActive(true);
 
             var rune = damager.FindGameObjectInChildren("Shaman Rune");
@@ -47,8 +51,13 @@ internal class SharpDart : BaseSilkSkill {
 
         // Play dash burst
         if (TryGetDashBurst(playerObject, out var dashBurst)) {
+            VoidCrestEffects.ApplyVoidSilkTint(dashBurst, isVoidTransformed);
             dashBurst.SetActive(false);
             dashBurst.SetActive(true);
+        }
+
+        if (isVoidTransformed) {
+            VoidCrestEffects.PlayVoidSilkAccent(playerObject, "sweep", 1.5f, 0.3f);
         }
 
         var fsm = GetSkillFsm();

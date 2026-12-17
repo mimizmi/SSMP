@@ -1,4 +1,5 @@
 using System;
+using SSMP.Animation.VoidCrest;
 using SSMP.Internals;
 using SSMP.Networking.Packet;
 using SSMP.Util;
@@ -110,6 +111,14 @@ internal class NeedleStrike : DamageAnimationEffect {
 
         var packet = new Packet(effectInfo);
         var slashEffects = packet.ReadBitFlag<SlashBase.SlashEffect>();
+
+        if (crestType.IsVoidCrest()) {
+            if (VoidCrestEffects.PlayNeedleStrike(playerObject, crestType, slashEffects)) {
+                return;
+            }
+
+            crestType = CrestType.Hunter;
+        }
 
         if (!AnimationUtil.GetConfigsFromCrestType(
                 crestType,

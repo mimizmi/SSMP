@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using HutongGames.PlayMaker.Actions;
+using SSMP.Animation.VoidCrest;
 using SSMP.Internals;
 using SSMP.Util;
 using UnityEngine;
@@ -24,6 +25,7 @@ internal class ThreadStorm : BaseSilkSkill {
     public override void Play(GameObject playerObject, CrestType crestType, byte[]? effectInfo) {
         var volt = IsVolt(effectInfo);
         var isShaman = crestType == CrestType.Shaman;
+        var isVoidTransformed = crestType.IsVoidTransformed();
 
         // Update number of extensions
         var playerId = playerObject.GetInstanceID();
@@ -32,12 +34,12 @@ internal class ThreadStorm : BaseSilkSkill {
 
         // Play extension if applicable
         if (extensions > 0) {
-            MonoBehaviourUtil.Instance.StartCoroutine(PlayStormExtension(playerObject));
+            MonoBehaviourUtil.Instance.StartCoroutine(PlayStormExtension(playerObject, isVoidTransformed: isVoidTransformed));
             return;
         }
 
         // Otherwise play the setup animation
-        MonoBehaviourUtil.Instance.StartCoroutine(PlayStormSetup(playerObject, volt, isShaman));
+        MonoBehaviourUtil.Instance.StartCoroutine(PlayStormSetup(playerObject, volt, isShaman, isVoidTransformed));
     }
 
     /// <summary>
@@ -45,9 +47,15 @@ internal class ThreadStorm : BaseSilkSkill {
     /// </summary>
     /// <param name="playerObject">The player object that used the attack.</param>
     /// <param name="initial">Whether the extension is part of the original animation.</param>
-    private static IEnumerator PlayStormExtension(GameObject playerObject, bool initial = false) {
+    /// <param name="isVoidTransformed">Whether VoidCrestV1 Void Storm styling should be applied.</param>
+    private static IEnumerator PlayStormExtension(GameObject playerObject, bool initial = false, bool isVoidTransformed = false) {
         if (!TryGetThreadStorm(playerObject, out var threadStorm)) {
             yield break;
+        }
+
+        VoidCrestEffects.ApplyVoidSilkTint(threadStorm, isVoidTransformed);
+        if (isVoidTransformed) {
+            VoidCrestEffects.PlayVoidSilkAccent(playerObject, "coil", 1.9f, 0.45f);
         }
 
         // Restart animation
@@ -84,9 +92,15 @@ internal class ThreadStorm : BaseSilkSkill {
     /// <param name="playerObject">The player object that used the attack.</param>
     /// <param name="isVolt">Whether the volt filament effect should be enabled.</param>
     /// <param name="isShaman">Whether the shaman crest effect should be displayed.</param>
-    private IEnumerator PlayStormSetup(GameObject playerObject, bool isVolt, bool isShaman) {
+    /// <param name="isVoidTransformed">Whether VoidCrestV1 Void Storm styling should be applied.</param>
+    private IEnumerator PlayStormSetup(GameObject playerObject, bool isVolt, bool isShaman, bool isVoidTransformed) {
         if (!TryGetThreadStorm(playerObject, out var threadStorm)) {
             yield break;
+        }
+
+        VoidCrestEffects.ApplyVoidSilkTint(threadStorm, isVoidTransformed);
+        if (isVoidTransformed) {
+            VoidCrestEffects.PlayVoidSilkAccent(playerObject, "coil", 2.1f, 0.5f);
         }
 
         threadStorm.SetActive(true);

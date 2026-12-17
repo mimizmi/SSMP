@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using HutongGames.PlayMaker.Actions;
+using SSMP.Animation.VoidCrest;
 using SSMP.Internals;
 using SSMP.Util;
 using UnityEngine;
@@ -81,8 +82,14 @@ internal class Bind : DamageAnimationEffect {
                     return;
                 }
                 break;
+            case CrestType.VoidCrest:
+            case CrestType.VoidCrestV1:
+                if (!VoidCrestEffects.PlayVoidBindStart(playerObject, bindEffects)) {
+                    PlayNormalStart(bindEffects, flags, voidTinted: true);
+                }
+                break;
             default:
-                PlayNormalStart(bindEffects, flags);
+                PlayNormalStart(bindEffects, flags, voidTinted: false);
                 break;
         }
 
@@ -130,12 +137,14 @@ internal class Bind : DamageAnimationEffect {
     /// <summary>
     /// Plays the normal silk animation
     /// </summary>
-    private void PlayNormalStart(GameObject bindEffects, Flags flags) {
+    private void PlayNormalStart(GameObject bindEffects, Flags flags, bool voidTinted = false) {
         Logger.Debug("Playing normal bind start animation");
         var bindSilkObj = CreateEffectIfNotExists(bindEffects, BindSilkObjectName);
         if (bindSilkObj == null) {
             return;
         }
+
+        VoidCrestEffects.ApplyVoidSilkTint(bindSilkObj, voidTinted);
 
         var bindSilkMeshRenderer = bindSilkObj.GetComponent<MeshRenderer>();
         bindSilkMeshRenderer.enabled = true;
@@ -422,6 +431,8 @@ internal class Bind : DamageAnimationEffect {
         if (bindSilkObj != null) {
             bindSilkObj.SetActive(false);
         }
+
+        VoidCrestEffects.StopVoidBindEffects(bindEffects);
     }
 
     /// <summary>

@@ -1317,6 +1317,7 @@ internal class ClientManager : IClientManager {
             } else {
                 Logger.Info($"Received crest update for player: {settingUpdate.Id}, {settingUpdate.CrestType}");
                 playerData.CrestType = settingUpdate.CrestType;
+                _playerManager.UpdatePlayerCrestAppearance(playerData, playTransitionAudio: true);
             }
         }
     }

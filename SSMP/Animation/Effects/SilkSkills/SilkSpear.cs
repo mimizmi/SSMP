@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Linq;
+using SSMP.Animation.VoidCrest;
 using SSMP.Internals;
 using SSMP.Util;
 using UnityEngine;
@@ -70,8 +71,13 @@ internal class SilkSpear : BaseSilkSkill {
         }
 
         // Enable spear
+        VoidCrestEffects.ApplyVoidSilkTint(spear, crestType.IsVoidTransformed());
         spear.SetActive(false);
         spear.SetActive(true);
+
+        if (crestType.IsVoidTransformed()) {
+            VoidCrestEffects.PlayVoidSilkAccent(playerObject, "sweep", 1.25f, 0.25f);
+        }
 
         // Play audio
         PlayHornetAttackSound(playerObject);

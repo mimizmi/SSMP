@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Diagnostics.CodeAnalysis;
 using HutongGames.PlayMaker.Actions;
+using SSMP.Animation.VoidCrest;
 using SSMP.Internals;
 using SSMP.Util;
 using UnityEngine;
@@ -28,15 +29,16 @@ internal class CrossStitch : BaseSilkSkill {
     public override void Play(GameObject playerObject, CrestType crestType, byte[]? effectInfo) {
         var isShaman = crestType == CrestType.Shaman;
         var isVolt = IsVolt(effectInfo);
+        var isVoidTransformed = crestType.IsVoidTransformed();
 
         // Determine which animation to play
         if (_isStarting) {
-            PlayStart(playerObject, isShaman, isVolt);
+            PlayStart(playerObject, isShaman, isVolt, isVoidTransformed);
             return;
         }
 
         // Play the clash, then play the dash
-        MonoBehaviourUtil.Instance.StartCoroutine(PlayClash(playerObject, isShaman, isVolt));
+        MonoBehaviourUtil.Instance.StartCoroutine(PlayClash(playerObject, isShaman, isVolt, isVoidTransformed));
     }
 
     /// <summary>
@@ -45,7 +47,8 @@ internal class CrossStitch : BaseSilkSkill {
     /// <param name="playerObject">The player who used the skill.</param>
     /// <param name="isShaman">Whether shaman effects should be used.</param>
     /// <param name="isVolt">Whether volt filament effects should be used.</param>
-    private static void PlayStart(GameObject playerObject, bool isShaman, bool isVolt) {
+    /// <param name="isVoidTransformed">Whether VoidCrestV1 styling should be applied.</param>
+    private static void PlayStart(GameObject playerObject, bool isShaman, bool isVolt, bool isVoidTransformed) {
         var fsm = GetSkillFsm();
 
         // Play normal hornet noise
@@ -58,6 +61,7 @@ internal class CrossStitch : BaseSilkSkill {
 
         // Enable thread (or volt thread)
         if (TryGetParryThread(playerObject, isVolt, out var thread)) {
+            VoidCrestEffects.ApplyVoidSilkTint(thread, isVoidTransformed);
             thread.SetActive(false);
             thread.SetActive(true);
         }
@@ -65,6 +69,7 @@ internal class CrossStitch : BaseSilkSkill {
         // Enable stance flash
         if (TryGetStanceFlash(playerObject, out var flash)) {
             flash.SetActiveChildren(isShaman);
+            VoidCrestEffects.ApplyVoidSilkTint(flash, isVoidTransformed);
 
             flash.SetActive(false);
             flash.SetActive(true);
@@ -77,7 +82,8 @@ internal class CrossStitch : BaseSilkSkill {
     /// <param name="playerObject">The player who used the skill.</param>
     /// <param name="isShaman">Whether shaman effects should be used.</param>
     /// <param name="isVolt">Whether volt filament effects should be used.</param>
-    private IEnumerator PlayClash(GameObject playerObject, bool isShaman, bool isVolt) {
+    /// <param name="isVoidTransformed">Whether VoidCrestV1 styling should be applied.</param>
+    private IEnumerator PlayClash(GameObject playerObject, bool isShaman, bool isVolt, bool isVoidTransformed) {
         // Play parry audio
         var fsm = GetSkillFsm();
         var clashAudio = fsm.GetFirstAction<AudioPlayerOneShotSingle>("Parry Clash");
@@ -86,6 +92,7 @@ internal class CrossStitch : BaseSilkSkill {
         // Activate clash object
         if (TryGetClashEffect(playerObject, out var clash)) {
             clash.SetActiveChildren(isShaman);
+            VoidCrestEffects.ApplyVoidSilkTint(clash, isVoidTransformed);
             
             clash.SetActive(false);
             clash.SetActive(true);
@@ -94,7 +101,7 @@ internal class CrossStitch : BaseSilkSkill {
         yield return new WaitForSeconds(0.5f);
 
         // Play dash effect
-        MonoBehaviourUtil.Instance.StartCoroutine(PlayDash(playerObject, isShaman, isVolt));
+        MonoBehaviourUtil.Instance.StartCoroutine(PlayDash(playerObject, isShaman, isVolt, isVoidTransformed));
     }
 
     /// <summary>
@@ -103,7 +110,8 @@ internal class CrossStitch : BaseSilkSkill {
     /// <param name="playerObject">The player who used the skill.</param>
     /// <param name="isShaman">Whether shaman effects should be used.</param>
     /// <param name="isVolt">Whether volt filament effects should be used.</param>
-    private IEnumerator PlayDash(GameObject playerObject, bool isShaman, bool isVolt) {
+    /// <param name="isVoidTransformed">Whether VoidCrestV1 styling should be applied.</param>
+    private IEnumerator PlayDash(GameObject playerObject, bool isShaman, bool isVolt, bool isVoidTransformed) {
         // Play louder sound
         PlayHornetAttackSound(playerObject);
 
@@ -112,8 +120,13 @@ internal class CrossStitch : BaseSilkSkill {
 
         // Get appropriate effect object
         if (TryGetSlashEffect(playerObject, isVolt, out var slash)) {
+            VoidCrestEffects.ApplyVoidSilkTint(slash, isVoidTransformed);
             slash.SetActive(false);
             slash.SetActive(true);
+
+            if (isVoidTransformed) {
+                VoidCrestEffects.PlayVoidSilkAccent(playerObject, "sweep", 1.85f, 0.35f);
+            }
 
             // Enable shaman effect if appropriate
             var runes = slash.FindGameObjectInChildren("Runes");

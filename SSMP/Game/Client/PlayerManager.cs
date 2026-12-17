@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SSMP.Animation.VoidCrest;
 using SSMP.Api.Client;
 using SSMP.Fsm;
 using SSMP.Game.Client.Skin;
@@ -445,6 +446,8 @@ internal class PlayerManager : IPlayerManager {
                 continue;
             }
 
+            RemoteVoidAppearance.ResetOnPlayer(child.gameObject);
+
             foreach (Transform grandChild in child) {
                 if (grandChild.name is "Attacks" or "Effects" or "Spells") {
                     // Remove all grandchildren from the player prefab's children; there should be none
@@ -505,9 +508,26 @@ internal class PlayerManager : IPlayerManager {
         // Let the SkinManager update the skin
         _skinManager.UpdatePlayerSkin(playerObject, playerData.SkinId);
 
+        // Apply optional crest-specific visual appearance (e.g. Abyss Crest coating / Void form)
+        RemoteVoidAppearance.ApplyCrest(playerObject, playerData.CrestType, playTransitionAudio: false);
+
         // Store the player data
         playerData.PlayerContainer = playerContainer;
         playerData.PlayerObject = playerObject;
+    }
+
+    /// <summary>
+    /// Updates crest-specific body appearance (such as Abyss Crest Void coating / Void form)
+    /// for an already-spawned remote player.
+    /// </summary>
+    /// <param name="playerData">The client player data whose crest changed.</param>
+    /// <param name="playTransitionAudio">Whether to play form transition audio if applicable.</param>
+    public void UpdatePlayerCrestAppearance(ClientPlayerData playerData, bool playTransitionAudio = true) {
+        if (!playerData.IsInLocalScene || playerData.PlayerObject == null) {
+            return;
+        }
+
+        RemoteVoidAppearance.ApplyCrest(playerData.PlayerObject, playerData.CrestType, playTransitionAudio);
     }
 
     /// <summary>

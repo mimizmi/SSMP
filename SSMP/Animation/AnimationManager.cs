@@ -5,6 +5,7 @@ using SSMP.Animation.Effects;
 using SSMP.Animation.Effects.Movement;
 using SSMP.Animation.Effects.SilkSkills;
 using SSMP.Animation.Effects.Tools;
+using SSMP.Animation.VoidCrest;
 using SSMP.Collection;
 using SSMP.Fsm;
 using SSMP.Game;
@@ -637,7 +638,21 @@ internal class AnimationManager {
         { "Tool Straight Pin ", AnimationClip.ToolStraightPin  },
         { "Tool Threefold Pin", AnimationClip.ToolThreefoldPin },
         { "Tool Long Pin", AnimationClip.ToolLongpin },
-        { "Tool Tacks", AnimationClip.ToolTacks }
+        { "Tool Tacks", AnimationClip.ToolTacks },
+
+        // Optional Abyss Crest (VoidCrest) mod custom clips
+        { "Void Throw", AnimationClip.VoidThrow },
+        { "Void Vault", AnimationClip.VoidVault },
+        { "Void Spike", AnimationClip.VoidSpike },
+        { "Void Wall", AnimationClip.VoidWall },
+        { "Void Hook", AnimationClip.VoidHook },
+        { "Void Pull", AnimationClip.VoidPull },
+        { "Void Dive", AnimationClip.VoidDive },
+        { "Void Recoil", AnimationClip.VoidRecoil },
+        { "Void Gather", AnimationClip.VoidGather },
+        { "Void Impact", AnimationClip.VoidImpact },
+        { "Void Rebound", AnimationClip.VoidRebound },
+        { "Void Cry", AnimationClip.VoidCry }
     };
 
     /// <summary>
@@ -670,6 +685,7 @@ internal class AnimationManager {
         { AnimationClip.SlashChargedLoop, new NeedleStrike(true) },
         { AnimationClip.NeedleArtDash, new NeedleStrike(false) },
         { AnimationClip.BindChargeGround, new Bind() },
+        { AnimationClip.BindChargeAir, new Bind() },
         { AnimationClip.BindChargeGroundLand, new Bind { BindState = Bind.State.ShamanDoneFalling } },
         { AnimationClip.BindBurstGround, BindBurst.Instance },
         { AnimationClip.BindChargeHealBurst, BindBurst.Instance },
@@ -689,6 +705,18 @@ internal class AnimationManager {
         { AnimationClip.ParryClash, new CrossStitch() },
         { AnimationClip.SilkBombAntic, new RuneRage { IsAntic = true } },
         { AnimationClip.SilkBossNeedleCast, new PaleNails { IsAntic = true } },
+
+        // Optional Abyss Crest (VoidCrest) mod attack and movement effects
+        { AnimationClip.VoidThrow, new Slash(SlashBase.SlashType.NormalAlt) },
+        { AnimationClip.VoidWall, new Slash(SlashBase.SlashType.Wall) },
+        { AnimationClip.VoidHook, new Slash(SlashBase.SlashType.Down) },
+        { AnimationClip.VoidCry, new Slash(SlashBase.SlashType.Up) },
+        { AnimationClip.VoidGather, new VoidDiveEffect(VoidCrestEffects.VoidDivePhase.Gather) },
+        { AnimationClip.VoidDive, new VoidDiveEffect(VoidCrestEffects.VoidDivePhase.Dive) },
+        { AnimationClip.VoidImpact, new VoidDiveEffect(VoidCrestEffects.VoidDivePhase.Impact) },
+        { AnimationClip.VoidPull, new VoidMovementBurstEffect(isVaultOrSpike: false) },
+        { AnimationClip.VoidVault, new VoidMovementBurstEffect(isVaultOrSpike: true) },
+        { AnimationClip.VoidSpike, new VoidMovementBurstEffect(isVaultOrSpike: true) }
     };
 
     private static readonly Dictionary<AnimationClip, IAnimationEffect> SubAnimationEffects = new() {
@@ -993,6 +1021,13 @@ internal class AnimationManager {
 
         // Get the sprite animator and check whether this clip can be played before playing it
         var spriteAnimator = playerObject.GetComponent<tk2dSpriteAnimator>();
+
+        // Resolve optional Abyss Crest (VoidCrest) custom / overridden animation clips first
+        if (VoidCrestBridge.TryResolveClip(spriteAnimator, clipName, crestType, out var voidClip) && voidClip != null) {
+            if (_debugLogAnimations) Logger.Info($"  playing VoidCrest clip: {clipName}");
+            spriteAnimator.PlayFromFrame(voidClip, frame);
+            return;
+        }
 
         var clip = spriteAnimator.GetClipByName(clipName);
 

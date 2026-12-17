@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using HutongGames.PlayMaker.Actions;
+using SSMP.Animation.VoidCrest;
 using SSMP.Internals;
 using SSMP.Util;
 using UnityEngine;
@@ -58,10 +59,11 @@ internal class RuneRage : BaseSilkSkill {
     public override void Play(GameObject playerObject, CrestType crestType, byte[]? effectInfo) {
         var isVolt = IsVolt(effectInfo);
         var isShaman = crestType == CrestType.Shaman;
+        var isVoidTransformed = crestType.IsVoidTransformed();
 
         // Play antic if appropriate
         if (IsAntic) {
-            PlayRageAntic(playerObject, isVolt);
+            PlayRageAntic(playerObject, isVolt, isVoidTransformed);
             return;
         }
 
@@ -73,11 +75,11 @@ internal class RuneRage : BaseSilkSkill {
             isVolt = true;
         }
 
-        PlaySonar(playerObject, isVolt, isShaman);
+        PlaySonar(playerObject, isVolt, isShaman, isVoidTransformed);
 
         // There are runes to spawn; do at the same time as the sonar
         if (positions.Count > 0) {
-            PlayRuneRage(positions, isVolt, isShaman);
+            PlayRuneRage(positions, isVolt, isShaman, isVoidTransformed);
         }
     }
 
@@ -86,11 +88,13 @@ internal class RuneRage : BaseSilkSkill {
     /// </summary>
     /// <param name="playerObject">The player using the effect.</param>
     /// <param name="isVolt">Whether the volt filament effects should be used.</param>
-    private static void PlayRageAntic(GameObject playerObject, bool isVolt) {
+    /// <param name="isVoidTransformed">Whether VoidCrestV1 styling should be applied.</param>
+    private static void PlayRageAntic(GameObject playerObject, bool isVolt, bool isVoidTransformed) {
         PlayHornetAttackSound(playerObject);
 
         // Play antic
         if (TryGetAntic(playerObject, out var antic)) {
+            VoidCrestEffects.ApplyVoidSilkTint(antic, isVoidTransformed);
             antic.SetActive(false);
             antic.SetActive(true);
 
@@ -122,7 +126,8 @@ internal class RuneRage : BaseSilkSkill {
     /// <param name="playerObject">The player using the effect.</param>
     /// <param name="isVolt">Whether the volt filament effects should be used.</param>
     /// <param name="isShaman">Whether the shaman crest effects should be used.</param>
-    private static void PlaySonar(GameObject playerObject, bool isVolt, bool isShaman) {
+    /// <param name="isVoidTransformed">Whether VoidCrestV1 styling should be applied.</param>
+    private static void PlaySonar(GameObject playerObject, bool isVolt, bool isShaman, bool isVoidTransformed) {
         var fsm = GetSkillFsm();
 
         // Play general audio
@@ -150,6 +155,7 @@ internal class RuneRage : BaseSilkSkill {
         var sonarParent = EffectUtils.SpawnGlobalPoolObject(localSonar, playerObject.transform, 2f);
         if (sonarParent != null) {
             sonarParent.DestroyComponentsInChildren<CameraControlAnimationEvents>();
+            VoidCrestEffects.ApplyVoidSilkTint(sonarParent, isVoidTransformed);
         }
 
         if (!isShaman) return;
@@ -171,7 +177,8 @@ internal class RuneRage : BaseSilkSkill {
     /// <param name="positions">The positions to spawn blast clusters at.</param>
     /// <param name="isVolt">Whether the volt filament effects should be used.</param>
     /// <param name="isShaman">Whether the shaman crest effects should be used.</param>
-    private void PlayRuneRage(List<Vector3> positions, bool isVolt, bool isShaman) {
+    /// <param name="isVoidTransformed">Whether VoidCrestV1 styling should be applied.</param>
+    private void PlayRuneRage(List<Vector3> positions, bool isVolt, bool isShaman, bool isVoidTransformed) {
         // Generate spawn template, whose layout kinda looks like . * .
         if (_clusterSpawnTemplate == null) {
             _clusterSpawnTemplate = new GameObject().transform;
@@ -195,7 +202,7 @@ internal class RuneRage : BaseSilkSkill {
 
         // Spawn clusters at each position
         foreach (var position in positions) {
-            MonoBehaviourUtil.Instance.StartCoroutine(PlayRuneCluster(position, isVolt, isShaman));
+            MonoBehaviourUtil.Instance.StartCoroutine(PlayRuneCluster(position, isVolt, isShaman, isVoidTransformed));
         }
     }
 
@@ -261,7 +268,8 @@ internal class RuneRage : BaseSilkSkill {
     /// <param name="position">The initial position to spawn the cluster.</param>
     /// <param name="isVolt">Whether the volt filament effects should be used.</param>
     /// <param name="isShaman">Whether the shaman crest effects should be used.</param>
-    private IEnumerator PlayRuneCluster(Vector3 position, bool isVolt, bool isShaman) {
+    /// <param name="isVoidTransformed">Whether VoidCrestV1 styling should be applied.</param>
+    private IEnumerator PlayRuneCluster(Vector3 position, bool isVolt, bool isShaman, bool isVoidTransformed) {
         if (!_clusterSpawnTemplate) yield break;
 
         // Create local version of template and set the position
@@ -278,7 +286,7 @@ internal class RuneRage : BaseSilkSkill {
             var blastPosition = spawnTemplate.GetChild(i).position;
             blastPosition += offset.RandomInRange();
 
-            CreateBlast(spawnTemplate, isVolt, isShaman, blastPosition);
+            CreateBlast(spawnTemplate, isVolt, isShaman, blastPosition, isVoidTransformed);
 
             // Delay next rune by a little bit
             var waitTime = Random.Range(0.15f, 0.2f);
@@ -295,7 +303,8 @@ internal class RuneRage : BaseSilkSkill {
     /// <param name="isVolt">Whether the volt filament effects should be used.</param>
     /// <param name="isShaman">Whether the shaman crest effects should be used.</param>
     /// <param name="position">The final position of the blast.</param>
-    private void CreateBlast(Transform spawnTransform, bool isVolt, bool isShaman, Vector3 position) {
+    /// <param name="isVoidTransformed">Whether VoidCrestV1 styling should be applied.</param>
+    private void CreateBlast(Transform spawnTransform, bool isVolt, bool isShaman, Vector3 position, bool isVoidTransformed) {
         var localBlast = TryGetLocalBlast(isVolt);
         if (localBlast == null) return;
 
@@ -304,6 +313,7 @@ internal class RuneRage : BaseSilkSkill {
         if (blast == null) return;
 
         blast.transform.position = position;
+        VoidCrestEffects.ApplyVoidSilkTint(blast, isVoidTransformed);
 
         // Add damager
         var damager = blast

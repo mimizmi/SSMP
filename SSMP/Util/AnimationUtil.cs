@@ -46,8 +46,14 @@ public static class AnimationUtil {
         
         var toolCrest = ToolItemManager.GetCrestByName(crestType.ToInternal());
         if (toolCrest == null) {
-            Logger.Error($"Could not find unknown ToolCrest with type: {crestType}, {crestType.ToInternal()}");
-            return false;
+            if (crestType.IsVoidCrest()) {
+                toolCrest = ToolItemManager.GetCrestByName(CrestType.Hunter.ToInternal());
+            }
+
+            if (toolCrest == null) {
+                Logger.Error($"Could not find unknown ToolCrest with type: {crestType}, {crestType.ToInternal()}");
+                return false;
+            }
         }
         
         foreach (var config in HeroController.instance.configs) {

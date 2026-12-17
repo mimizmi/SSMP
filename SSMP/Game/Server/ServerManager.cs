@@ -689,7 +689,8 @@ internal abstract class ServerManager : IServerManager {
                 // Since that is the last clip that the player updated
                 for (var i = animationInfos.Count - 1; i >= 0; i--) {
                     var clipId = animationInfos[i].ClipId;
-                    if (clipId < (ushort) AnimationClip.DashEnd) {
+                    if (clipId < (ushort) AnimationClip.DashEnd ||
+                        (clipId >= (ushort) AnimationClip.VoidThrow && clipId <= (ushort) AnimationClip.VoidCry)) {
                         playerData.AnimationId = clipId;
                         break;
                     }

@@ -798,5 +798,19 @@ internal enum AnimationClip {
     WitchTentacles,
     ShamanCancel,
     BindInterrupt,
-    Bench
+    Bench,
+
+    // Optional Abyss Crest (VoidCrest) mod sprite animation clips
+    VoidThrow,
+    VoidVault,
+    VoidSpike,
+    VoidWall,
+    VoidHook,
+    VoidPull,
+    VoidDive,
+    VoidRecoil,
+    VoidGather,
+    VoidImpact,
+    VoidRebound,
+    VoidCry
 }

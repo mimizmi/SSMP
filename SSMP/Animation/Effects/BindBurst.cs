@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using HutongGames.PlayMaker.Actions;
+using SSMP.Animation.VoidCrest;
 using SSMP.Internals;
 using SSMP.Util;
 using UnityEngine;
@@ -66,6 +67,12 @@ internal class BindBurst : Bind {
                 return;
             case CrestType.Shaman:
                 PlayShamanEnd(bindEffects);
+                break;
+            case CrestType.VoidCrest:
+            case CrestType.VoidCrestV1:
+                if (VoidCrestEffects.PlayVoidBindBurst(playerObject, bindEffects)) {
+                    return;
+                }
                 break;
         }
 

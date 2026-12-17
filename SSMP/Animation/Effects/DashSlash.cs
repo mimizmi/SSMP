@@ -1,3 +1,4 @@
+using SSMP.Animation.VoidCrest;
 using SSMP.Internals;
 using SSMP.Networking.Packet;
 using SSMP.Util;
@@ -33,6 +34,14 @@ internal class DashSlash : SlashBase {
         
         var packet = new Packet(effectInfo);
         var slashEffects = packet.ReadBitFlag<SlashEffect>();
+
+        if (crestType.IsVoidCrest()) {
+            if (VoidCrestEffects.PlaySlash(playerObject, SlashType.Dash, crestType, slashEffects)) {
+                return;
+            }
+
+            crestType = CrestType.Hunter;
+        }
 
         var sprintFsm = HeroController.instance.sprintFSM;
 

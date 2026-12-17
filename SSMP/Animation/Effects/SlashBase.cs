@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using GlobalSettings;
+using SSMP.Animation.VoidCrest;
 using SSMP.Util;
 using SSMP.Internals;
 using SSMP.Networking.Packet;
@@ -46,6 +47,10 @@ internal abstract class SlashBase : ParryableEffect {
             slashEffects.Add(SlashEffect.Longclaw);
         }
 
+        if (includeNailArt && crestType == CrestType.VoidCrestV1 && VoidCrestBridge.ShouldUseVoidSurge()) {
+            slashEffects.Add(SlashEffect.VoidSurge);
+        }
+
         var packet = new Packet();
         packet.WriteBitFlag(slashEffects);
 
@@ -80,6 +85,23 @@ internal abstract class SlashBase : ParryableEffect {
     /// <param name="slashEffects">Effects for the slash, such as the fire effect from Flintslate or being in bind
     /// mode from the Beast crest.</param>
     protected void Play(GameObject playerObject, SlashType type, CrestType crestType, ISet<SlashEffect> slashEffects) {
+        if (crestType.IsVoidCrest()) {
+            Action<GameObject>? pvpConfig = ServerSettings.IsPvpEnabled && ShouldDoDamage
+                ? hitbox => {
+                    hitbox.layer = AttackLayer;
+                    AddDamageHeroComponent(hitbox, ServerSettings.NeedleDamage);
+                    FixRemoteAttack(hitbox);
+                }
+                : null;
+
+            if (VoidCrestEffects.PlaySlash(playerObject, type, crestType, slashEffects, pvpConfig)) {
+                return;
+            }
+
+            // VoidCrest mod not installed locally; gracefully fall back to Hunter crest slash
+            crestType = CrestType.Hunter;
+        }
+
         var isInBeastRageMode = slashEffects.Contains(SlashEffect.BeastRageMode);
 
         if (!AnimationUtil.GetConfigsFromCrestType(
@@ -536,5 +558,6 @@ internal abstract class SlashBase : ParryableEffect {
         Longclaw,
         Flintslate,
         FlintslatePollip,
+        VoidSurge,
     }
 }
