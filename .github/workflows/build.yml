@@ -6,7 +6,7 @@ jobs:
   build:
     strategy:
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
 
     steps:
@@ -46,13 +46,6 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: SSMPServer-windows
-          path: ${{ github.workspace }}/bin/Release/net9.0/
-
-      - name: Upload SSMPServer (Mac) artifact
-        if: runner.os == 'macOS'
-        uses: actions/upload-artifact@v7
-        with:
-          name: SSMPServer-macos
           path: ${{ github.workspace }}/bin/Release/net9.0/
 
       # Upload the NuGet package
